@@ -138,3 +138,9 @@
 .director-copy>p:not(.eyebrow):not(.director-role){color:#d1dbe6;font-size:15px;line-height:1.9;margin:0 0 16px}
 .director-contact{display:inline-flex;margin-top:12px;padding:13px 19px;border-radius:30px;background:#e8c36d;color:#102139;font-size:12px;font-weight:900}
 @media(max-width:700px){.director-grid{grid-template-columns:1fr;gap:25px}.director-photo{max-width:430px;margin:auto}.director-photo img{max-height:560px}.director-copy h2{font-size:36px}.director-copy>p:not(.eyebrow):not(.director-role){font-size:13px}}
+
+/* Gallery: compact preview with an explicit expand control */
+.media-more-wrap{display:flex;justify-content:center;margin:28px 0 8px}
+.media-more-btn{display:inline-flex;align-items:center;justify-content:center;min-width:160px;padding:13px 28px;border:1px solid #c49a3d;border-radius:30px;background:#0b2038;color:#f0d18b;font:800 12px Inter,Arial,sans-serif;letter-spacing:.4px;cursor:pointer;transition:background .2s,transform .2s,box-shadow .2s}
+.media-more-btn:hover{background:#173958;transform:translateY(-2px);box-shadow:0 9px 22px #07162925}
+.media-more-btn[hidden]{display:none}
