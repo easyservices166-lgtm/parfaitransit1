@@ -11,8 +11,56 @@ const burger=document.getElementById("burger"),nav=document.getElementById("nav"
 document.getElementById("year").textContent=new Date().getFullYear();
 const track=document.getElementById("vehicleTrack");const prevButton=document.getElementById("prev");const nextButton=document.getElementById("next");if(track&&prevButton&&nextButton){prevButton.addEventListener("click",()=>track.scrollBy({left:-track.clientWidth*.7,behavior:"smooth"}));nextButton.addEventListener("click",()=>track.scrollBy({left:track.clientWidth*.7,behavior:"smooth"}));}
 document.getElementById("contactForm").addEventListener("submit",e=>{e.preventDefault();const d=new FormData(e.currentTarget);const msg=(lang==="fr"?"Bonjour PARFAITRANSIT, je souhaite avoir des informations.":"Hello PARFAITRANSIT, I would like more information.")+"\n"+(lang==="fr"?"Nom":"Name")+": "+d.get("name")+"\n"+(lang==="fr"?"Destination":"Destination")+": "+d.get("destination")+"\n"+(lang==="fr"?"Véhicule recherché":"Vehicle of interest")+": "+(d.get("vehicle")||"—")+"\n"+(lang==="fr"?"Message":"Message")+": "+d.get("message")+"\n"+(COMPANY_EMAIL?"Email: "+COMPANY_EMAIL:"");window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank","noopener")});
-/* Real photo and video library */
-(function(){const data=window.PT_MEDIA||{photos:[],videos:[]};const grid=document.getElementById('mediaGrid');if(!grid)return;const entries=[...(data.photos||[]),...(data.videos||[])];if(!entries.length){const empty=document.createElement('p');empty.className='media-note';empty.textContent='Les photos et vidéos réelles seront affichées ici dès que les archives seront ajoutées au dépôt.';grid.appendChild(empty);return;}entries.forEach(item=>{const card=document.createElement('article');card.className='media-card';card.dataset.category=item.category;const visual=document.createElement('div');visual.className='media-visual';if(item.type==='video'){const v=document.createElement('video');v.controls=true;v.preload='none';v.loading='lazy';v.playsInline=true;v.poster=item.poster;const s=document.createElement('source');s.src=item.src;s.type='video/mp4';v.appendChild(s);visual.appendChild(v)}else{const img=document.createElement('img');img.src=item.src;img.alt=item.title;img.loading='lazy';visual.appendChild(img)}const tag=document.createElement('span');tag.className='media-type';tag.textContent=item.type==='video'?'VIDÉO':'PHOTO';visual.appendChild(tag);const title=document.createElement('h3');title.textContent=item.title;card.append(visual,title);grid.appendChild(card)});document.querySelectorAll('.media-filter').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.media-filter').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const f=btn.dataset.filter;grid.querySelectorAll('.media-card').forEach(card=>card.hidden=f!=='all'&&card.dataset.category!==f)}))})();
+/* Real photo and video library — show the 3 latest photos and 3 latest videos first */
+(function(){
+ const data=window.PT_MEDIA||{photos:[],videos:[]};
+ const grid=document.getElementById('mediaGrid');
+ if(!grid)return;
+ const photos=[...(data.photos||[])].slice(-3).reverse();
+ const videos=[...(data.videos||[])].slice(-3).reverse();
+ const latest=[...photos,...videos];
+ const all=[...(data.photos||[])].reverse().concat([...(data.videos||[])].reverse());
+ if(!all.length){
+  const empty=document.createElement('p');
+  empty.className='media-note';
+  empty.textContent='Les photos et vidéos réelles seront affichées ici dès que les archives seront ajoutées au dépôt.';
+  grid.appendChild(empty);return;
+ }
+ let expanded=false;
+ const more=document.getElementById('mediaShowMore');
+ function render(){
+  grid.innerHTML='';
+  const visible=expanded?all:latest;
+  visible.forEach(item=>{
+   const card=document.createElement('article');
+   card.className='media-card';
+   card.dataset.category=item.category;
+   card.dataset.type=item.type;
+   const visual=document.createElement('div');visual.className='media-visual';
+   if(item.type==='video'){
+    const v=document.createElement('video');v.controls=true;v.preload='none';v.playsInline=true;v.poster=item.poster;
+    const source=document.createElement('source');source.src=item.src;source.type='video/mp4';v.appendChild(source);visual.appendChild(v);
+   }else{
+    const img=document.createElement('img');img.src=item.src;img.alt=item.title;img.loading='lazy';visual.appendChild(img);
+   }
+   const tag=document.createElement('span');tag.className='media-type';tag.textContent=item.type==='video'?'VIDÉO':'PHOTO';visual.appendChild(tag);
+   const title=document.createElement('h3');title.textContent=item.title;card.append(visual,title);grid.appendChild(card);
+  });
+  if(more){
+   more.hidden=all.length<=latest.length;
+   more.textContent=expanded?'Voir moins':'Voir plus';
+   more.setAttribute('aria-expanded',String(expanded));
+  }
+ }
+ if(more)more.addEventListener('click',()=>{expanded=!expanded;render();});
+ render();
+ document.querySelectorAll('.media-filter').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.media-filter').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const filter=btn.dataset.filter;
+  grid.querySelectorAll('.media-card').forEach(card=>{card.hidden=filter!=='all'&&card.dataset.category!==filter});
+ }));
+})();
 
 /* Structured quote request: no database or paid form service required */
 const quoteForm=document.getElementById("quoteForm");
